@@ -4,12 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { publicKeyOf } from "@/lib/crypto/client";
 import { findActiveKey } from "@/lib/keys/store";
 
-/**
- * GET /api/keys/<user id>   a user's public key (ECC)
- * GET /api/keys/content     the shared public key for posts and comments (RSA)
- *
- * Key distribution: private keys are never returned, not even encrypted.
- */
+/** GET /api/keys/[id]: the public key of a user, or of "content" */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {

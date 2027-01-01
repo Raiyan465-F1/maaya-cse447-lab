@@ -1,4 +1,4 @@
-/** Starts the Python crypto service on a free port. Only for tests and scripts. */
+/** Starts the crypto service on a free port for tests and scripts. */
 import { once } from "node:events";
 import { createServer } from "node:net";
 import type { AddressInfo } from "node:net";

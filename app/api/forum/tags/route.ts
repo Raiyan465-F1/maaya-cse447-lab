@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
       interactions.set(postId, (interactions.get(postId) ?? 0) + 1);
     }
 
-    // Tags are encrypted, so the database cannot count them.
+    // Encrypted tags cannot be counted in SQL.
     const counts = new Map<string, { tag: string; usageCount: number; interactionCount: number }>();
     for (const post of posts) {
       for (const tag of post.tags ?? []) {

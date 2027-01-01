@@ -1,17 +1,9 @@
-/**
- * Key rotation: makes the next version of a key, retires the old one, and moves the rows over.
- * Do not import this module from Client Components.
- */
+/** Key rotation. Server-only. */
 import { createKey } from "@/lib/crypto/client";
 import { findActiveKey, replaceKey } from "@/lib/keys/store";
 import { moveRowsToKey } from "@/lib/private-data";
 
-/**
- * Takes "content" or a user id. Returns null if there is no such key.
- *
- * The retired key is kept, so a row that was not moved still opens: for example one saved
- * while this was running, or if this stopped halfway. The next rotation moves it.
- */
+/** Rotates a key ("content" or a user id). Returns null if the key does not exist. */
 export async function rotateKey(id: string) {
   const current = await findActiveKey(id);
   if (!current) return null;

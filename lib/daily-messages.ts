@@ -141,21 +141,16 @@ export const DAILY_MESSAGES = [
   }
 ];
 
-/**
- * Mathematically rotates through the 35 messages based on the day of the year.
- * Using a prime multiplier (13) ensures we hit every index exactly once
- * before repeating, guaranteeing no repeat messages for an entire 35-day cycle.
- */
+/** Returns the message of the day. */
 export function getDailyMessage() {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
   const diff = now.getTime() - start.getTime();
   const oneDay = 1000 * 60 * 60 * 24;
   
-  // Calculate current day of the year
   const dayOfYear = Math.floor(diff / oneDay);
   
-  // Predictable, non-repeating rotating index selection
+  // 13 is coprime with 35, so no message repeats within 35 days.
   const index = (dayOfYear * 13) % DAILY_MESSAGES.length;
   
   return DAILY_MESSAGES[index];

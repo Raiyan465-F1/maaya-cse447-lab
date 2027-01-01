@@ -258,7 +258,7 @@ export function STIDashboard({
              </div>
           </div>
 
-          {/* Safer Sex Playbook (Prevention) */}
+          {/* Prevention */}
           {preventionGuide && (
             <div className="rounded-[2.5rem] border-2 border-cyan-200/50 bg-gradient-to-b from-cyan-50/80 to-cyan-100/10 dark:border-cyan-900/30 dark:from-cyan-950/30 dark:to-background p-8 md:p-10 shadow-sm relative overflow-hidden group hover:border-cyan-300/50 transition-all">
               <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-200/30 dark:bg-cyan-700/20 rounded-full blur-[40px] pointer-events-none group-hover:scale-150 transition-transform duration-700" />

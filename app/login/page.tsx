@@ -80,7 +80,7 @@ const CODE_ERRORS: Record<string, string> = {
   CODE_LOCKED: "Too many wrong codes. Try again in 15 minutes.",
 };
 
-/* ─── Login form (uses useSearchParams, must be in Suspense) ── */
+/* Login form */
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -297,7 +297,7 @@ function LoginPageContent() {
   );
 }
 
-/* ─── Fallback while search params are available ───────────── */
+/* Loading fallback */
 function LoginPageFallback() {
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-2">

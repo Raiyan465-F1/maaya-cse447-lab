@@ -1,10 +1,7 @@
-"""Key management: generation, distribution, storage and rotation.
+"""Key generation, storage and rotation.
 
-    user data -> ECC, one key pair per user
-    content   -> RSA, one shared key pair
-
-Private keys are stored encrypted: ECC keys with the RSA master key, and RSA keys with the
-ECC master key. The master keys come from .env.crypto.local, never from the database.
+User data uses one ECC key pair per user, and content uses a shared RSA key pair.
+Private keys are encrypted with the master keys.
 """
 
 import os
@@ -36,7 +33,7 @@ class TamperedError(Exception):
 
 
 class KeyRecord(BaseModel, frozen=True):
-    """One row of the key table. private_key is encrypted."""
+    """A stored key. private_key is encrypted."""
 
     owner: str
     purpose: str
@@ -47,7 +44,6 @@ class KeyRecord(BaseModel, frozen=True):
     mac: str
 
 
-# Generation. For rotation, call it again with the next version.
 def create_key(owner, purpose, version=1):
     if purpose == "user":
         algorithm = "ecc"
@@ -69,7 +65,6 @@ def check_key(key):
         raise TamperedError("the key was modified")
 
 
-# Distribution. Public keys can be given to anyone.
 def public_key(key):
     check_key(key)
     return to_numbers(key.public_key)

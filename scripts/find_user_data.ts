@@ -35,7 +35,6 @@ async function main() {
   symptoms.forEach(s => console.log(JSON.stringify(s, null, 2)));
 
   console.log(`Checking cycle_logs for ${today}...`);
-  // cycle_logs has start_date as date
   const cycles = await db.select().from(cycleLogs).where(
     and(
       eq(cycleLogs.userId, user.id),

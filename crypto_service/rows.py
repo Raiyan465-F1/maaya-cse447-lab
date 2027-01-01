@@ -1,4 +1,4 @@
-"""Encrypting and decrypting database rows, with a MAC on each one."""
+"""Row encryption with a MAC."""
 
 from functools import lru_cache
 
@@ -16,8 +16,7 @@ class SealedRow(BaseModel):
     mac: str
 
 
-# context says where the row belongs, such as ["users", "12", "role=user"], so changing the
-# role or copying the ciphertext to another row breaks the MAC.
+# context binds the ciphertext to its row
 def seal(data, key, context):
     ciphertext = ALGORITHMS[key.algorithm].encrypt(data, public_key(key))
     mac = create_mac(MAC_KEY, key.owner, key.purpose, key.version, context, ciphertext)
@@ -31,13 +30,11 @@ def open_row(row, key, context):
     return decrypt(row.ciphertext, key)
 
 
-# Remembers recent results, because the forum reads the same posts again and again.
 @lru_cache(maxsize=20_000)
 def decrypt(ciphertext, key):
     return ALGORITHMS[key.algorithm].decrypt(ciphertext, private_key(key))
 
 
-# Encrypting an email gives a different result every time, so login cannot search for it.
-# This keyed hash is always the same, so it can.
+# Keyed hash for searching encrypted values
 def blind_index(purpose, value):
     return create_mac(INDEX_KEY, purpose, value)

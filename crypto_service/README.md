@@ -1,12 +1,12 @@
 # Maaya crypto service
 
-RSA and ECC written from scratch in the style of the CSE447 labs, plus key management.
+RSA and ECC written from scratch, plus key management.
 Maaya (TypeScript) calls it through `lib/crypto/client.ts`.
 
 | File | Contents |
 |---|---|
-| `rsa.py` | Lab 6 RSA, with 1024-bit primes and text split into blocks |
-| `ecc.py` | Lab 8 `point_add` and `scalar_mult`, plus text encryption (ElGamal) |
+| `rsa.py` | RSA with 1024-bit primes, and text split into blocks |
+| `ecc.py` | P-256 point operations and ElGamal text encryption |
 | `mac.py` | HMAC-SHA256 from the standard library |
 | `keys.py` | Creating, protecting and checking keys |
 | `rows.py` | Encrypting and decrypting database rows |

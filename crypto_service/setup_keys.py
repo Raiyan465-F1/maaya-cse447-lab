@@ -1,7 +1,4 @@
-"""Creates the master keys once:  npm run crypto:keys
-
-Back up .env.crypto.local and never commit it. Without it, encrypted data cannot be read.
-"""
+"""Creates .env.crypto.local with new master keys. Run once: npm run crypto:keys"""
 
 import secrets
 from pathlib import Path
@@ -22,7 +19,7 @@ def new_environment():
 
 
 if __name__ == "__main__":
-    # "x" stops with an error if the file exists. New keys would lock all existing data.
+    # "x" fails if the file already exists
     with open(ENV_FILE, "x") as file:
         for name, value in new_environment().items():
             file.write(f"{name}={value}\n")

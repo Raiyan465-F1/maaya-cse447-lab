@@ -19,7 +19,7 @@ async function seed() {
 
   console.log("Seeding dummy doctor data...");
 
-  // Create doctors (insert if missing, otherwise reuse existing IDs)
+  // Doctors
   const doctorEmails = [
     "dr.alexa@example.com",
     "dr.omar@example.com",
@@ -61,7 +61,6 @@ async function seed() {
   }
 
   // Profiles
-  // Ensure profiles exist for each doctor (skip if already exists)
   const existingProfiles = await db
     .select({ userId: schema.doctorProfiles.userId })
     .from(schema.doctorProfiles)
@@ -90,8 +89,7 @@ async function seed() {
   }
 
 
-  // Create question posts
-  // Ensure there are at least two questions (avoid duplicates)
+  // Questions
   const existingQuestions = await db
     .select({ questionText: schema.doctorQuestions.questionText })
     .from(schema.doctorQuestions)
@@ -122,8 +120,7 @@ async function seed() {
     await db.insert(schema.doctorQuestions).values(questionsToInsert);
   }
 
-  // Create activity (answers)
-  // Map existing questions to their IDs so we can reference them.
+  // Answers
   const questionRows = await db
     .select({ id: schema.doctorQuestions.id, text: schema.doctorQuestions.questionText })
     .from(schema.doctorQuestions)
@@ -164,7 +161,7 @@ async function seed() {
     await db.insert(schema.doctorAnswers).values(answersToInsert);
   }
 
-  // Add ratings
+  // Ratings
   await db.insert(schema.doctorRatings).values([
     {
       doctorUserId: doctorIds[0],

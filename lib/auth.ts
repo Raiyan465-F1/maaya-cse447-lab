@@ -22,7 +22,7 @@ declare module "next-auth" {
     role: UserRole;
     accountStatus: string | null;
     restrictionEndsAt?: string | null;
-    /** Set only inside authorize when login must be blocked; stripped before session */
+    /** Set in authorize when login must be blocked. */
     loginBlocked?: boolean;
   }
 
@@ -38,7 +38,6 @@ declare module "next-auth" {
 }
 
 declare module "next-auth/jwt" {
-  /** Only the two ids are in the cookie. The rest is loaded on each request. */
   interface JWT {
     id: string;
     sessionId: string;
@@ -69,7 +68,6 @@ export const authOptions: NextAuthOptions = {
         const account = await openAccount(row);
         if (!account) return null;
 
-        // The login page shows a message for each of these errors. There is no session yet.
         if (account.totpEnabled) {
           if (!credentials.code) throw new Error("CODE_REQUIRED");
           const result = await checkCode(account, credentials.code);
@@ -128,7 +126,7 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
     maxAge: SESSION_MAX_AGE / 1000,
   },
-  // Replaces NextAuth's own encode and decode, which use AES.
+  // Signed cookie instead of the default AES encryption.
   jwt: {
     encode({ token, secret }) {
       return signCookie({ sessionId: token!.sessionId, userId: token!.id }, secret);

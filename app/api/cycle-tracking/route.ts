@@ -60,8 +60,7 @@ export async function POST(request: NextRequest) {
 
     const pLength = predictedCycleLength ? parseInt(predictedCycleLength) : 28;
 
-    // Calculate actual difference if we have both start and end dates
-    // Legacy column name: this stores period duration until a schema cleanup renames it.
+    // The column stores the period length in days.
     let actualCycleLength = null;
     let predictedDifference = null;
     
@@ -69,8 +68,6 @@ export async function POST(request: NextRequest) {
       actualCycleLength = getInclusiveDayCount(start, end);
     }
 
-    // Theoretical end date based on predicted cycle length (assuming bleeding length + full cycle length)
-    // Actually predictedEndDate is when the NEXT cycle is supposed to start minus 1 day.
     const predictedEndDate = new Date(start);
     predictedEndDate.setDate(predictedEndDate.getDate() + pLength);
 
@@ -117,7 +114,6 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Date cannot be in the future." }, { status: 400 });
     }
 
-    // Find the latest active cycle (no endDate)
     const activeCycle = (await getCycleLogs(session.user.id)).find((log) => !log.endDate);
 
     if (!activeCycle) {
@@ -130,7 +126,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "End date cannot be before start date." }, { status: 400 });
     }
 
-    // Legacy column name: this stores period duration until a schema cleanup renames it.
+    // The column stores the period length in days.
     const actualCycleLength = getInclusiveDayCount(start, end);
     const predictedDifference = null;
 

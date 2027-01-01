@@ -278,7 +278,7 @@ function ManagementMenu({
   onDelete?: () => void;
   onReport?: () => void;
   deleteDisabled?: boolean;
-  /** When true (e.g. account suspended), actions are not available. */
+  /** Disables actions, for example for suspended accounts. */
   menuDisabled?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -783,7 +783,6 @@ function ForumSectionContent() {
         if (initialCommentId) {
           setCommentTargetPostId(postId);
         }
-        // We'll let the render logic handle the scroll since the element needs to be in the DOM
       }
     }
   }, [initialCommentId, initialPostId, isLoading, forum.posts.length]);

@@ -11,10 +11,7 @@ export function jsonWithCors(data: object, status: number, origin: string | null
   return res;
 }
 
-/**
- * Returns a 403 response if the user is suspended (and restriction not expired).
- * Use on POST/PATCH/DELETE that suspended users must not perform.
- */
+/** Returns a 403 response if the user is suspended. */
 export function suspendedMutationBlockedResponse(
   session: Session | null,
   origin: string | null

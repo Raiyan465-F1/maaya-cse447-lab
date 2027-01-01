@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
       getOnboarding(session.user.id),
     ]);
 
-    // Check for onboarding data as fallback
+    // Onboarding data as fallback
     const onboardingData = onboarding ? [onboarding] : [];
 
     const isOnboarded = onboardingData.length > 0;
@@ -161,21 +161,18 @@ export async function GET(request: NextRequest) {
     const nextPeriodStart = new Date(start.getTime() + cycleAverageDays * MS_PER_DAY);
     const nextPeriodEnd = new Date(nextPeriodStart.getTime() + (periodAverageDays - 1) * MS_PER_DAY);
 
-    // Calculate strict calendar days since the start of the latest cycle
     const diffTime = today.getTime() - start.getTime();
-    // Add 1 because the start day is Day 1
+    // The start day is day 1.
     const dayOfCycle = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
     let currentPhase = "Menstrual";
     if (dayOfCycle > 5 && dayOfCycle <= 13) currentPhase = "Follicular";
     else if (dayOfCycle === 14) currentPhase = "Ovulation";
     else if (dayOfCycle > 14 && dayOfCycle <= 28) currentPhase = "Luteal";
-    else if (dayOfCycle > 28) currentPhase = "Luteal"; // Late cycle
+    else if (dayOfCycle > 28) currentPhase = "Luteal";
 
-    // Expected mood based on Phase
     const expectedMood = MOOD_PREDICTIONS[currentPhase] || "Stable";
 
-    // Fetch tips for this phase
     const tips = await db
       .select()
       .from(cycleStageTips)
@@ -207,7 +204,6 @@ export async function GET(request: NextRequest) {
     
     const userRegularity = isOnboarded ? onboardingData[0].regularity : "mostly";
     
-    // Evaluate health status based on cycle and regularity
     let healthStatus = null;
 
     if (userRegularity === "irregular") {
@@ -232,7 +228,6 @@ export async function GET(request: NextRequest) {
 
 
 
-    // Pregnancy chance calculation
     let pregnancyChance = { label: "LOW CHANCE of getting pregnant", color: "text-green-500", bg: "bg-green-500/10" };
     if (dayOfCycle >= 12 && dayOfCycle <= 16) {
       pregnancyChance = { label: "HIGH CHANCE of getting pregnant", color: "text-red-500", bg: "bg-red-500/10" };
@@ -240,7 +235,6 @@ export async function GET(request: NextRequest) {
       pregnancyChance = { label: "MODERATE CHANCE of getting pregnant", color: "text-yellow-600", bg: "bg-yellow-500/10" };
     }
 
-    // Normalcy Analysis
     const isCycleNormal = cycleAverageDays >= 21 && cycleAverageDays <= 35;
     const isPeriodNormal = periodAverageDays >= 2 && periodAverageDays <= 7;
 

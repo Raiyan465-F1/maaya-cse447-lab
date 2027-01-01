@@ -1,7 +1,4 @@
-/**
- * Registration, login checks, two-step login, sessions and key rotation, in the database from .env.
- * Deletes everything it makes. Run with: npm run test:accounts
- */
+/** Accounts, two-step login, sessions and key rotation. Run with: npm run test:accounts */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -74,7 +71,6 @@ test("role, password and email index cannot be changed directly in the database"
     { role: "admin" as const },
     { passwordHash: other.passwordHash },
     { emailIndex: "someone-else" },
-    // Replacing the encrypted row with a plain one
     { encryptedData: null, mac: null, role: "admin" as const },
   ]) {
     await changeInDatabase(change);
@@ -130,7 +126,6 @@ test("a finished ban is lifted, also with several requests at once", async () =>
 test("rotating a user's key moves their rows, and old data still opens", async () => {
   await updateUser(userId, { location: "Dhaka", notifySystem: false });
   await db.insert(doctorProfiles).values(await sealRow("doctorProfiles", { userId, bio: "My bio" }));
-  // More than one batch
   const logs = Array.from({ length: 30 }, (_, i) => ({ userId, notes: `Log ${i}` }));
   await db.insert(cycleLogs).values(await sealRows("cycleLogs", logs));
   const [tampered] = await db.select().from(cycleLogs).where(eq(cycleLogs.userId, userId)).limit(1);
@@ -192,7 +187,7 @@ test("codes match the examples in the TOTP standard (RFC 6238)", () => {
 });
 
 test("two-step login: codes work once, survive a rotation, and cannot be guessed or removed", async () => {
-  // Each check needs a code that was not used yet, so this forgets the last one instead of waiting.
+  // Allows the same code to be used again.
   const freshCode = async () => {
     await changeInDatabase({ totpLastStep: null });
     return codeAt((await openUser()).totpSecret!, Math.floor(Date.now() / 30_000));

@@ -135,7 +135,6 @@
   html {
     @apply font-sans;
     }
-  /* Fraunces optical sizing — uses the best glyph shapes per font-size */
   .font-heading {
     font-optical-sizing: auto;
   }

@@ -15,7 +15,6 @@ async function main() {
     console.log("Error:", e.message);
   }
 
-  // Verify final columns
   const cols = await sql`
     SELECT column_name, data_type 
     FROM information_schema.columns 

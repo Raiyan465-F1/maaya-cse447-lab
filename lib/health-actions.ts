@@ -8,9 +8,7 @@ import { getSymptomLogsOf } from "@/lib/health-data";
 import { sealEdit, sealRow } from "@/lib/private-data";
 import { eq } from "drizzle-orm";
 
-/**
- * Grabs the active mood exactly matching the user's localized day
- */
+/** Returns the mood logged for the user's local day. */
 export async function getTodayMood(localDateStr: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return null;
@@ -27,16 +25,13 @@ export async function getTodayMood(localDateStr: string) {
   return null;
 }
 
-/**
- * Securely locks a single mood inside the Postgres database for a fully 24-hour constrained period natively relying on user-provided timezone strings
- */
+/** Saves the mood once per local day. */
 export async function saveDailyMood(mood: string, localDateStr: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return { error: "You must be logged in to track your cycle insights." };
   }
 
-  // Double verification checkpoint to perfectly obey strict 24-hour locks
   const existingLogs = await getSymptomLogsOf(session.user.id, localDateStr);
 
   if (existingLogs.length > 0) {
@@ -46,7 +41,7 @@ export async function saveDailyMood(mood: string, localDateStr: string) {
       return { error: "Mood already strictly locked for today. Wait until 12:00 AM." };
     }
     
-    // Safely append mood property into JSON tree if they logged a different symptom earlier today
+    // Keep symptoms already logged today.
     await db
       .update(symptomLogs)
       .set({
@@ -58,7 +53,6 @@ export async function saveDailyMood(mood: string, localDateStr: string) {
     return { success: true };
   }
 
-  // Create cleanly formatted initial row mapping
   await db.insert(symptomLogs).values(
     await sealRow("symptomLogs", {
       userId: session.user.id,

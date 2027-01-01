@@ -19,18 +19,15 @@ export function CycleRingWidget({ currentPhase, dayOfCycle, daysUntilNextPeriod 
 
   return (
     <div className="flex flex-col items-center justify-center py-8 relative">
-      {/* Background soft glow */}
       <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full ${bgLight} blur-3xl opacity-50 dark:opacity-20 pointer-events-none`} />
       
-      {/* The Cycle Ring */}
+      {/* Cycle ring */}
       <Link 
         href="/cycle-tracking"
         className="relative w-64 h-64 rounded-full p-2 bg-white dark:bg-card shadow-xl shadow-black/5 z-10 flex items-center justify-center group transition-transform hover:scale-105 duration-500 cursor-pointer"
       >
-        {/* Colorful gradient border ring */}
         <div className={`absolute inset-0 rounded-full bg-gradient-to-tr ${ringColor} opacity-20 group-hover:opacity-30 transition-opacity`} />
         
-        {/* Inner circle */}
         <div className={`relative w-full h-full rounded-full border-[6px] border-white dark:border-card bg-gradient-to-b ${bgLight} dark:bg-background flex flex-col items-center justify-center shadow-inner`}>
           <p className={`text-xs uppercase tracking-[0.2em] font-bold mb-1 opacity-70 ${textColor}`}>
             {currentPhase}
@@ -49,7 +46,7 @@ export function CycleRingWidget({ currentPhase, dayOfCycle, daysUntilNextPeriod 
       </Link>
 
       
-      {/* Quick Action Buttons (Flo style) */}
+      {/* Quick actions */}
       <div className="flex flex-wrap items-center justify-center gap-8 mt-12 z-10">
         <Link 
           href="/cycle-tracking"

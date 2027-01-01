@@ -1,8 +1,6 @@
-/**
- * The only place Maaya talks to the Python crypto service (crypto_service/).
- */
+/** Client for the Python crypto service. */
 
-/** One row of the key table. `private_key` is already encrypted by the service. */
+/** A stored key. `private_key` is encrypted. */
 export type KeyRecord = {
   owner: string;
   purpose: KeyPurpose;
@@ -13,15 +11,12 @@ export type KeyRecord = {
   mac: string;
 };
 
-/** "user" data is protected with ECC, "content" with RSA. */
+/** "user" uses ECC, "content" uses RSA. */
 export type KeyPurpose = "user" | "content";
 
 export type SealedRow = { ciphertext: string; mac: string };
 
-/**
- * What the row belongs to: table, row id, and any plain column that must not be edited,
- * such as `role=user`. Opening needs exactly the same values as sealing.
- */
+/** Values the MAC binds to a row, such as its table and id. */
 export type RowContext = readonly string[];
 
 type RowRef = { key: KeyRecord; context: RowContext };
@@ -56,17 +51,17 @@ async function call<T>(path: string, body: unknown): Promise<T> {
   } catch (cause) {
     throw new CryptoServiceError("The crypto service is not reachable", { cause });
   }
-  // The response body is left out of the message because it can repeat private input.
+  // The response body may contain private input.
   if (!response.ok) throw new CryptoServiceError(`Crypto service ${path} failed: ${response.status}`);
   return (await response.json()) as T;
 }
 
-/** Creates a key pair. For rotation, create the next version and then call resealRows. */
+/** Creates a key pair. */
 export function createKey(owner: string, purpose: KeyPurpose, version = 1): Promise<KeyRecord> {
   return call("/keys", { owner, purpose, version });
 }
 
-/** Encrypts each row's private fields and adds a MAC. Results keep the input order. */
+/** Encrypts rows and adds a MAC to each. */
 export async function sealRows(
   rows: readonly (RowRef & { data: unknown })[],
 ): Promise<SealedRow[]> {
@@ -77,30 +72,21 @@ export async function sealRows(
   );
 }
 
-/**
- * Checks each MAC, then decrypts. A row that was tampered with comes back as null,
- * so one bad row does not hide the others. Callers must handle null.
- */
+/** Verifies and decrypts rows. A modified row returns null. */
 export async function openRows<T>(rows: readonly (RowRef & SealedRow)[]): Promise<(T | null)[]> {
   if (rows.length === 0) return [];
   const opened = await call<(string | null)[]>("/open", rows);
   return opened.map((data) => (data === null ? null : (JSON.parse(data) as T)));
 }
 
-/**
- * The public half of a key, after checking its MAC, so a key swapped in the database is never
- * given out.
- */
+/** Returns the public key after checking its MAC. */
 export function publicKeyOf(
   key: KeyRecord,
 ): Promise<{ algorithm: "ecc" | "rsa"; version: number; public_key: string }> {
   return call("/public-key", key);
 }
 
-/**
- * Key rotation: moves rows to a new key without the plaintext leaving the service.
- * A row that was tampered with comes back as null.
- */
+/** Re-encrypts rows with a new key. A modified row returns null. */
 export async function resealRows(
   rows: readonly (RowRef & SealedRow & { new_key: KeyRecord })[],
 ): Promise<(SealedRow | null)[]> {
@@ -108,7 +94,7 @@ export async function resealRows(
   return call("/reseal", rows);
 }
 
-/** A keyed hash for finding an encrypted value, such as an email at login. */
+/** Keyed hash for finding an encrypted value. */
 export async function blindIndex(purpose: string, value: string): Promise<string> {
   const [index] = await call<string[]>("/index", [{ purpose, value }]);
   return index;

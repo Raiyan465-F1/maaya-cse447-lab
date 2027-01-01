@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   try {
     const doctors = await db.select({ userId: doctorProfiles.userId }).from(doctorProfiles);
 
-    // Load recent answer activity (last 24h)
+    // Answers in the last 24 hours
     const since = new Date();
     since.setHours(since.getHours() - 24);
 
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
       activityByDoctor.set(id, (activityByDoctor.get(id) ?? 0) + 1);
     });
 
-    // Load average rating per doctor
+    // Average rating per doctor
     const ratings = await db
       .select({
         doctorUserId: doctorRatings.doctorUserId,
@@ -61,13 +61,12 @@ export async function GET(request: NextRequest) {
         const activity = activityByDoctor.get(userId) ?? 0;
         const ratingMeta = ratingByDoctor.get(userId);
         const avgRating = ratingMeta ? ratingMeta.total / ratingMeta.count : 0;
-        const score = avgRating * 3 + activity * 0.8; // mix of rating + activity
+        const score = avgRating * 3 + activity * 0.8;
         return { userId, activity, avgRating, score };
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
 
-    // Only these three are decrypted.
     const details = await getDoctors(top.map((doc) => doc.userId));
     const ranked = top.flatMap(({ userId, activity, avgRating, score }) => {
       const doctor = details.get(userId);

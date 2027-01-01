@@ -52,7 +52,7 @@ export async function GET(
       return jsonResponse({ error: "Question not found" }, 404, origin);
     }
 
-    // The same people who see the question in /api/questions.
+    // Same access rule as /api/questions.
     const { id: viewerId, role } = session.user;
     const canSee =
       role === "admin" ||
@@ -115,7 +115,6 @@ export async function POST(
       return jsonResponse({ error: "Invalid question ID" }, 400, origin);
     }
 
-    // Check if user is a doctor
     const user = await db
       .select({ role: users.role })
       .from(users)

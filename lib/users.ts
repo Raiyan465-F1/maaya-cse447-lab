@@ -1,8 +1,4 @@
-/**
- * Creating and finding users. Their private fields are encrypted, so an email is found by its
- * keyed hash instead of by the email itself.
- * Do not import this module from Client Components.
- */
+/** Creates and finds users. Server-only. */
 import { randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
@@ -17,23 +13,21 @@ type UserRow = typeof users.$inferSelect;
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-/** The row as it is in the database, still encrypted. */
+/** Finds the encrypted user row by email. */
 export async function findUserByEmail(email: string): Promise<UserRow | undefined> {
   const emailIndex = await blindIndex("email", normalizeEmail(email));
   const [row] = await db.select().from(users).where(eq(users.emailIndex, emailIndex)).limit(1);
   return row;
 }
 
-/**
- * Opens the user who is logging in. Null means the row was changed in the database.
- */
+/** Decrypts the user logging in. Returns null if the row was modified. */
 export async function openAccount(row: UserRow): Promise<UserRow | null> {
   const user = await openRow("users", row);
   if (!user) console.error(`User ${row.id} was changed outside Maaya. Access refused.`);
   return user;
 }
 
-/** Returns the new user's id, or null if the email is already registered. */
+/** Returns the new user's id, or null if the email is taken. */
 export async function createUser(input: {
   name?: string | null;
   email: string;
@@ -52,7 +46,7 @@ export async function createUser(input: {
     role: input.role,
     accountStatus: "active" as const,
   });
-  // Two registrations at the same moment: the unique email index lets only one in.
+  // Nothing is inserted if another request took the email first.
   const [created] = await db
     .insert(users)
     .values(row)

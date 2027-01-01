@@ -9,7 +9,7 @@ export const users = pgTable("users", {
   id: uuid("user_id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }),
   email: varchar("email", { length: 255 }).unique(),
-  /** HMAC of the email, so login can find it while the email itself is encrypted. */
+  /** HMAC of the email, used for login. */
   emailIndex: text("email_index").unique(),
   passwordHash: text("password_hash").notNull(),
   role: userRoleEnum("role").notNull(),
@@ -24,13 +24,13 @@ export const users = pgTable("users", {
   notifyModeration: boolean("notify_moderation").default(true).notNull(),
   notifySystem: boolean("notify_system").default(true).notNull(),
   restrictionEndsAt: timestamp("restriction_ends_at", { withTimezone: true }),
-  /** Two-step login. These two are always empty here: the values are inside encrypted_data. */
+  /** Two-step login. Stored in encrypted_data. */
   totpSecret: text("totp_secret"),
   totpBackupCodes: text("totp_backup_codes").array(),
   totpEnabled: boolean("totp_enabled").default(false).notNull(),
-  /** The last code used, so that a code cannot be used twice. */
+  /** Last used step, so a code works only once. */
   totpLastStep: bigint("totp_last_step", { mode: "number" }),
-  /** Codes tried since the last correct one, so that codes cannot be guessed. */
+  /** Attempts since the last correct code. */
   totpTries: integer("totp_tries").default(0).notNull(),
   totpTriedAt: timestamp("totp_tried_at", { withTimezone: true }),
   createdAt: timestamp("created_at").defaultNow().notNull(),

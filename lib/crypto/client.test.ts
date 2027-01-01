@@ -1,4 +1,4 @@
-/** Full round trip: TypeScript -> Python service -> TypeScript. Run with: npm run test:crypto */
+/** Crypto service round trip. Run with: npm run test:crypto */
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { after, before, test } from "node:test";

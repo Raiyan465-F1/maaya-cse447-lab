@@ -1,8 +1,4 @@
-/**
- * Key storage: saves the key records made by the crypto service, and loads them again.
- * The private keys stay encrypted here. Only the crypto service can open them.
- * Do not import this module from Client Components.
- */
+/** Stores and loads encrypted key records. Server-only. */
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { type KeyPurpose, type KeyRecord, createKey } from "@/lib/crypto/client";
 import { db } from "@/src/db";
@@ -38,20 +34,16 @@ function toRow(key: KeyRecord): typeof cryptoKeys.$inferInsert {
   };
 }
 
-/** If another request just saved a key for the same owner, that one is kept. */
+/** Saves a key, or keeps the one that already exists for the owner. */
 export async function saveKey(key: KeyRecord): Promise<void> {
   await db.insert(cryptoKeys).values(toRow(key)).onConflictDoNothing();
 }
 
-/** For a registration that did not go through. */
 export async function deleteUserKeys(userId: string): Promise<void> {
   await db.delete(cryptoKeys).where(eq(cryptoKeys.owner, userOwner(userId)));
 }
 
-/**
- * Rotation: retires the active key and saves the next version, both or neither. Fails if
- * another rotation of the same key got there first.
- */
+/** Retires the active key and saves the next version in one transaction. */
 export async function replaceKey(next: KeyRecord): Promise<void> {
   await db.batch([
     db
@@ -68,17 +60,14 @@ export async function replaceKey(next: KeyRecord): Promise<void> {
   ]);
 }
 
-/**
- * The key a route asks for: "content" for the shared key, otherwise a user id.
- * Null if there is no such key.
- */
+/** Finds a key by "content" or user id. Returns null if it does not exist. */
 export async function findActiveKey(id: string): Promise<KeyRecord | null> {
   const [purpose, owner]: [KeyPurpose, string] =
     id === "content" ? ["content", CONTENT_OWNER] : ["user", userOwner(id)];
   return (await loadActive(purpose, [owner])).get(owner) ?? null;
 }
 
-/** Every version of the owners' keys, for opening rows. */
+/** Every version of the owners' keys. */
 export async function loadKeys(purpose: KeyPurpose, owners: string[]): Promise<KeyRecord[]> {
   if (owners.length === 0) return [];
   const rows = await db
@@ -102,7 +91,7 @@ async function loadActive(purpose: KeyPurpose, owners: string[]) {
   return new Map(rows.map((row) => [row.owner, toRecord(row)]));
 }
 
-/** The key that encrypts new data, per owner. An owner without a key gets one. */
+/** The active key of each owner. Creates missing keys. */
 export async function activeKeys(
   purpose: KeyPurpose,
   owners: string[],
@@ -120,7 +109,7 @@ export async function activeKeys(
   return saved;
 }
 
-/** For the admin page: every active key, without its private key. */
+/** All active keys, without private keys. */
 export async function listActiveKeys() {
   const rows = await db
     .select({

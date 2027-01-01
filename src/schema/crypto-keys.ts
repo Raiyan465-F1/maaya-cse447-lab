@@ -4,7 +4,7 @@ import { keyStatus } from "./enums";
 
 export const keyStatusEnum = pgEnum("key_status", keyStatus);
 
-/** Key records made by the crypto service. The private key is stored encrypted. */
+/** Encryption keys. Private keys are stored encrypted. */
 export const cryptoKeys = pgTable("crypto_keys", {
   id: bigint("crypto_key_id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   owner: text("owner").notNull(),

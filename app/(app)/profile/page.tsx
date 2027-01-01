@@ -542,7 +542,7 @@ export default function ProfilePage() {
 
       {/* Content grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.2fr]">
-        {/* Left column — info cards */}
+        {/* Left column */}
         <div className="space-y-6">
           {/* Account details */}
           <section className="rounded-2xl border border-border bg-card p-6">
@@ -575,7 +575,7 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          {/* Doctor: professional summary card */}
+          {/* Doctor summary */}
           {isDoctor && (
             <section className="rounded-2xl border border-secondary/20 bg-gradient-to-br from-secondary/5 to-card p-6">
               <div className="mb-4 flex items-center gap-2">
@@ -609,7 +609,7 @@ export default function ProfilePage() {
             </section>
           )}
 
-          {/* Admin: administration panel */}
+          {/* Admin panel */}
           {isAdmin && (
             <section className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/5 via-primary/5 to-card p-6">
               <div className="mb-4 flex items-center gap-2">
@@ -778,14 +778,14 @@ export default function ProfilePage() {
           </section>
         </div>
 
-        {/* Right column — editable form */}
+        {/* Right column */}
         <section
           className={cn(
             "h-fit rounded-2xl border p-6 shadow-sm",
             isDoctor ? "border-secondary/15 bg-card" : isAdmin ? "border-accent/15 bg-card" : "border-primary/15 bg-card",
           )}
         >
-          {/* Name field — common to all roles */}
+          {/* Name */}
           <h2 className="mb-1 font-heading text-base font-semibold tracking-tight text-foreground">
             {isDoctor ? "Your details" : isAdmin ? "Admin details" : "Personal details"}
           </h2>
@@ -812,7 +812,7 @@ export default function ProfilePage() {
               />
             </div>
 
-            {/* Doctor professional fields */}
+            {/* Doctor fields */}
             {isDoctor && (
               <>
                 <div className="border-t border-secondary/10 pt-5">

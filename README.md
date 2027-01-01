@@ -185,9 +185,9 @@ def encrypt(text, public_key):
     data = text.encode("utf-8")
     blocks = []
     for i in range(0, len(data), BLOCK):
-        r = 2**255 + secrets.randbits(255)  # always 64 hex digits
+        r = 2**255 + secrets.randbits(255)
         m = int(hex(r)[2:] + data[i : i + BLOCK].hex(), 16)
-        c = pow(m, e, n)  # c = m^e (mod n)
+        c = pow(m, e, n)
         blocks.append(hex(c)[2:])
     return " ".join(blocks)
 ```
@@ -208,7 +208,7 @@ def encrypt(text, public_key):
     numbers = []
     for i in range(0, len(data), BLOCK):
         M = text_to_point(data[i : i + BLOCK])
-        A_pub, a_secret = generate_key()  # new for every block
+        A_pub, a_secret = generate_key()  # new key for each block
         shared = scalar_mult(a_secret, public_key, a, p)
         C = point_add(M, shared, a, p)
         numbers += [*A_pub, *C]

@@ -13,7 +13,7 @@ async function isAdmin() {
 const forbidden = () =>
   NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 403 });
 
-/** GET /api/admin/keys: the active keys, without any private key */
+/** GET /api/admin/keys: lists the active keys */
 export async function GET() {
   if (!(await isAdmin())) return forbidden();
 
@@ -33,7 +33,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/admin/keys { id }: rotates one key. The id is "content" or a user id. */
+/** POST /api/admin/keys { id }: rotates a key */
 export async function POST(request: NextRequest) {
   if (!(await isAdmin())) return forbidden();
 

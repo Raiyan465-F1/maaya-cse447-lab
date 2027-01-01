@@ -39,7 +39,7 @@ export type ForumPostRecord = {
   isAnonymous: boolean;
   createdAt: string;
   updatedAt: string;
-  /** True when any reply in the thread was written by a verified doctor. */
+  /** True if a verified doctor replied in the thread. */
   hasDoctorReply: boolean;
   author: {
     id: string;

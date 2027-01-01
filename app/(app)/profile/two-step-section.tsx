@@ -11,7 +11,7 @@ type Reply = Partial<Setup> & { backupCodes?: string[]; error?: string };
 const inGroupsOf = (size: number, text: string) =>
   text.match(new RegExp(`.{1,${size}}`, "g"))?.join(" ") ?? "";
 
-/** Turns two-step login on (password, QR code, first code) or off (code). */
+/** Turns two-step login on or off. */
 export function TwoStepSection({
   enabled,
   onChange,
@@ -114,7 +114,7 @@ export function TwoStepSection({
           <label htmlFor="two-step-value" className="mb-1.5 block text-sm font-medium text-foreground">
             {asksPassword ? "Your password" : enabled ? "6-digit code, or a backup code" : "6-digit code"}
           </label>
-          {/* The key makes a new, empty input for each step. */}
+          {/* key resets the input on each step */}
           <Input
             key={asksPassword ? "password" : "code"}
             id="two-step-value"

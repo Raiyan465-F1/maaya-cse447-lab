@@ -1,7 +1,4 @@
-/**
- * Runs the crypto service's own Python (crypto_service/.venv).
- *   node scripts/python.mjs -m unittest ...
- */
+/** Runs Python from crypto_service/.venv. */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";

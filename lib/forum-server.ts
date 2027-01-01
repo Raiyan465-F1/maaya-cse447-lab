@@ -164,7 +164,7 @@ export async function getForumSnapshot(viewerId: string | null, viewerRole: stri
         )
       : new Set<number>();
 
-  // Admins can see who wrote an anonymous post if it was reported.
+  // Admins can see the author of a reported anonymous post.
   const isResolvable = (post: (typeof posts)[number]) =>
     post.isAnonymous && reportedPostIds.has(post.id);
   const userIdByHash = new Map(
@@ -177,7 +177,6 @@ export async function getForumSnapshot(viewerId: string | null, viewerRole: stri
   const realAuthorIdOf = (post: (typeof posts)[number]) =>
     isResolvable(post) ? (post.authorId ?? userIdByHash.get(post.anonymousOwnerHash ?? "")) : null;
 
-  // Only the authors on this page are decrypted.
   const authors = await getUsers([
     ...posts.flatMap((post) => [post.authorId, realAuthorIdOf(post)]),
     ...commentRows.map((comment) => comment.authorId),
@@ -328,13 +327,13 @@ export async function getForumSnapshot(viewerId: string | null, viewerRole: stri
   };
 }
 
-/** The decrypted post, or null if it does not exist or was tampered with. */
+/** The decrypted post, or null if missing or modified. */
 export async function ensurePostExists(postId: number) {
   const [post] = await db.select().from(forumPosts).where(eq(forumPosts.id, postId)).limit(1);
   return post ? openRow("forumPosts", post) : null;
 }
 
-/** The decrypted comment, or null if it does not exist or was tampered with. */
+/** The decrypted comment, or null if missing or modified. */
 export async function ensureCommentExists(commentId: number) {
   const [comment] = await db.select().from(comments).where(eq(comments.id, commentId)).limit(1);
   return comment ? openRow("comments", comment) : null;

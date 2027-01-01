@@ -98,7 +98,6 @@ export async function fetchNewsByCategory(category: string): Promise<NewsArticle
     const feedUrls = FEEDS[category] || FEEDS["default"];
     let articles: NewsArticle[] = [];
 
-    // Fetch all RSS URLs concurrently for maximum speed
     const fetchedFeeds = await Promise.allSettled(
       feedUrls.map(url => parser.parseURL(url))
     );
@@ -158,7 +157,7 @@ export interface Article {
 }
 
 export async function fetchNewsArticles(): Promise<Article[]> {
-  // Simulate network delay for realistic loading skeleton states
+  // Simulated network delay
   await new Promise((resolve) => setTimeout(resolve, 300));
   return REAL_ARTICLES;
 }

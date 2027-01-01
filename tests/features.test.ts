@@ -1,8 +1,4 @@
-/**
- * Uses the running app like a browser does, one test per requirement of the lab project, and
- * looks at the rows in the database. Deletes what it makes.
- * Run with: npm run test:features   (while npm run dev:all is running)
- */
+/** End-to-end tests of the running app. Run with: npm run test:features */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -21,11 +17,11 @@ import {
 
 const APP = process.env.APP_URL ?? "http://localhost:3000";
 const run = randomUUID().slice(0, 8);
-/** In every text written here, so that it is easy to search for in the database. */
+/** Marker to search for in the database. */
 const SECRET = `readable-${run}`;
 const PASSWORD = `password-${run}`;
 
-/** A report also notifies the real admins, so those rows are put back afterwards. */
+/** Admin notifications, restored after the tests. */
 const REPORT_ALERT = "admin-report-queue";
 
 class Browser {
@@ -81,7 +77,7 @@ let commentId: number;
 let questionId: number;
 let otherAlerts: (typeof alerts.$inferSelect)[] = [];
 
-/** Checks a stored row: nothing readable, something encrypted, and a MAC. */
+/** Checks that a stored row is encrypted and has a MAC. */
 function assertSealed(row: { encryptedData: string | null; mac: string | null }) {
   assert.equal(JSON.stringify(row).includes(run), false, "the row is readable");
   assert.ok(row.encryptedData && row.encryptedData.length > 100);
@@ -290,7 +286,7 @@ test("11. health data", async () => {
   assert.equal((await alice.send("POST", "/api/cycle-tracking/onboarding", onboarding)).status, 200);
   assert.equal((await alice.send("POST", "/api/cycle-tracking/onboarding", { ...onboarding, averageCycleLength: 29 })).status, 200);
 
-  // The older cycle is saved last, so the order has to come from the dates.
+  // Saved out of order to test sorting.
   assert.equal((await alice.send("POST", "/api/cycle-tracking", { startDate: day(3) })).status, 200);
   assert.equal((await alice.send("POST", "/api/cycle-tracking", { startDate: day(33), endDate: day(29) })).status, 200);
   const ended = await alice.send("PUT", "/api/cycle-tracking", { endDate: day(0) });

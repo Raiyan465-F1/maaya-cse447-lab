@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
     });
 
     const payload = questions.map((question) => {
-      // Doctors cannot see who asked an anonymous question.
+      // Hide the author of an anonymous question from doctors.
       const hideAsker =
         question.isAnonymous &&
         currentUser?.role !== "admin" &&

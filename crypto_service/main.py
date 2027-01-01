@@ -1,4 +1,4 @@
-"""HTTP interface used by Maaya (lib/crypto/client.ts)."""
+"""HTTP interface of the crypto service."""
 
 import hmac
 import os
@@ -12,7 +12,6 @@ from .rows import SealedRow, blind_index, open_row, seal
 SECRET = os.environ["CRYPTO_SERVICE_SECRET"]
 
 
-# Only Maaya knows the secret. Without this, anyone who can reach the service could decrypt.
 def check_secret(authorization: str = Header("")):
     if not hmac.compare_digest(authorization.encode(), f"Bearer {SECRET}".encode()):
         raise HTTPException(401)
@@ -57,7 +56,6 @@ def new_key(body: NewKey):
     return create_key(body.owner, body.purpose, body.version)
 
 
-# Distribution: only the public key goes out.
 @app.post("/public-key")
 def get_public_key(key: KeyRecord):
     check_key(key)
@@ -69,7 +67,7 @@ def seal_rows(items: list[SealItem]):
     return [seal(item.data, item.key, item.context) for item in items]
 
 
-# A row that was tampered with comes back as null.
+# Returns null for a modified row
 @app.post("/open")
 def open_rows(items: list[OpenItem]):
     results = []
@@ -81,7 +79,7 @@ def open_rows(items: list[OpenItem]):
     return results
 
 
-# Rotation: decrypt with the old key, encrypt with the new one.
+# Key rotation
 @app.post("/reseal")
 def reseal_rows(items: list[ResealItem]):
     results = []

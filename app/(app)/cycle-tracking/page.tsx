@@ -139,20 +139,19 @@ export default function CycleTrackingPage() {
   const handleHeartClick = () => {
     const newHearts = Array.from({ length: 3 }).map(() => ({
       id: Math.random(),
-      tx: (Math.random() - 0.5) * 120, // Spread X 
-      ty: (Math.random() - 0.8) * 120, // Mostly spread Upwards Y
+      tx: (Math.random() - 0.5) * 120,
+      ty: (Math.random() - 0.8) * 120,
     }));
     
     setFlyingHearts((prev) => [...prev, ...newHearts]);
 
-    // Remove from DOM precisely after 1 second per requirement
     setTimeout(() => {
       setFlyingHearts((prev) => prev.filter((h) => !newHearts.some((nh) => nh.id === h.id)));
     }, 1000);
   };
 
   const handleMoodSelect = (moodId: string, moodLabel: string) => {
-    if (lockedMood) return; // Locked 24 hrs natively natively prevents client firing
+    if (lockedMood) return;
 
     setFeedbackMsg(null);
     startTransition(async () => {
@@ -191,7 +190,6 @@ export default function CycleTrackingPage() {
           text: dateRange.to ? "Period range logged successfully!" : "Period start logged! Tracking active." 
         });
         setDateRange(undefined);
-        // Refresh analytics dynamically
         const newAnalytics = await fetch("/api/cycle-tracking/analytics").then(res => res.json());
         setAnalytics(newAnalytics);
       } else {
@@ -245,12 +243,11 @@ export default function CycleTrackingPage() {
       : null;
 
   useEffect(() => {
-    // Mount algorithm hook to prevent SSR hydration mismatch
+    // Loaded on the client to avoid a hydration mismatch.
     import("@/lib/daily-messages").then((mod) => {
       setDailyMessage(mod.getDailyMessage());
     });
 
-    // Cross-verify with Neon database if the user already logged in today
     const localToday = new Date().toLocaleDateString("en-CA");
     getTodayMood(localToday).then((fetchedMood) => {
       if (fetchedMood) {
@@ -258,7 +255,6 @@ export default function CycleTrackingPage() {
       }
     });
 
-    // Fetch cycle analytics with cache busting
     fetch(`/api/cycle-tracking/analytics?t=${Date.now()}`)
       .then(res => res.json())
       .then(data => setAnalytics(data))
@@ -690,7 +686,7 @@ export default function CycleTrackingPage() {
                 })}
               </div>
 
-              {/* Secure 24-hr Lock Feedback Display */}
+              {/* Mood feedback */}
               <div className="mt-3 flex flex-col sm:flex-row items-center justify-between min-h-[3rem] gap-2">
                 <div className="flex-1 text-center sm:text-left">
                   {feedbackMsg && (

@@ -1,15 +1,12 @@
 import { integer, text, uuid } from "drizzle-orm/pg-core";
 
-/**
- * Columns of every table with private data. The old column of each private field stays in the
- * table for its type, but is always empty: the value is inside encrypted_data.
- */
+/** Columns shared by every table with encrypted fields. */
 export const sealedColumns = () => ({
-  /** Made before saving, because the MAC covers it. */
+  /** Random row id covered by the MAC. */
   recordUid: uuid("record_uid").unique(),
-  /** The private fields as one JSON text, encrypted. */
+  /** The private fields, encrypted as JSON. */
   encryptedData: text("encrypted_data"),
   mac: text("mac"),
-  /** Which version of the key in crypto_keys opens this row. */
+  /** Version of the key that encrypted this row. */
   keyVersion: integer("key_version"),
 });

@@ -6,7 +6,7 @@ import unittest
 from crypto_service import ecc, rsa
 from crypto_service.setup_keys import new_environment
 
-os.environ.update(new_environment())  # throwaway keys, set before keys.py reads them
+os.environ.update(new_environment())  # must be set before importing keys.py
 
 from crypto_service import keys, rows  # noqa: E402
 

@@ -54,11 +54,11 @@ export async function GET() {
         encoder.encode(encodeSse("connected", { connected: true })),
       );
 
-      // Best-effort timeout cleanup for long-lived route handlers.
+      // Close long-lived streams after 5 minutes.
       setTimeout(close, 5 * 60 * 1000);
     },
     cancel() {
-      // no-op; interval cleanup handled by timeout
+      // Closed by the timeout above.
     },
   });
 

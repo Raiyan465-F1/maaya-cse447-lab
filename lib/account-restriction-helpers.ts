@@ -1,6 +1,6 @@
 import type { AccountStatus } from "@/src/schema/enums";
 
-/** Safe for Client Components — no DB or Node-only APIs. */
+/** Safe for Client Components. */
 
 export function isSuspendedAndActive(
   accountStatus: AccountStatus | string | null | undefined,
@@ -13,7 +13,7 @@ export function isSuspendedAndActive(
   return end > new Date();
 }
 
-/** Human-readable time remaining until restriction lifts (for UI). */
+/** Time remaining until the restriction ends. */
 export function formatRestrictionRemaining(
   restrictionEndsAt: string | Date | null | undefined
 ): string {

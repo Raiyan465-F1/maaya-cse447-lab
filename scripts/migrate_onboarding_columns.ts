@@ -8,7 +8,6 @@ const sql = neon(process.env.DATABASE_URL!);
 async function main() {
   console.log("Applying schema changes to user_cycle_onboarding table...");
 
-  // Drop average_period_length if it exists, add height and weight
   try {
     await sql`ALTER TABLE user_cycle_onboarding DROP COLUMN IF EXISTS average_period_length`;
     console.log("Dropped average_period_length column (if it existed).");
@@ -30,7 +29,6 @@ async function main() {
     console.log("weight:", e.message);
   }
 
-  // Verify final columns
   const cols = await sql`
     SELECT column_name, data_type 
     FROM information_schema.columns 

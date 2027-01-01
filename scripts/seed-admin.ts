@@ -1,10 +1,6 @@
 /**
- * One-off script to create an admin, or make an existing user an admin.
- *
- * PowerShell:
- *   $env:ADMIN_EMAIL="admin@maaya.health"; $env:ADMIN_PASSWORD="your-secure-password"; npm run db:seed-admin
- *
- * It starts the crypto service by itself, because the admin's name and email are encrypted.
+ * Creates an admin, or makes an existing user an admin.
+ * Usage: set ADMIN_EMAIL and ADMIN_PASSWORD, then npm run db:seed-admin
  */
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";

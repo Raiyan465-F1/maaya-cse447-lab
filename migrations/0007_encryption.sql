@@ -1,7 +1,4 @@
--- CSE447: tables and columns for encryption, sessions and two-step login (task P2).
--- Only adds things and lets old plaintext columns be empty. No data is changed.
--- (totp_mac was made by an earlier version of this file, and was never used.)
--- Safe to run twice. Apply with: npm run db:apply-encryption
+-- Encryption, sessions and two-step login. Safe to run again.
 
 DO $$ BEGIN
   CREATE TYPE "public"."key_status" AS ENUM('active', 'retired');

@@ -2,7 +2,6 @@ import { pgTable, text, timestamp, bigint, varchar, json, numeric, uuid } from "
 import { articles } from "./articles";
 import { users } from "./users";
 
-// Define the quiz question type for TypeScript
 export interface QuizQuestion {
   id: number;
   question: string;

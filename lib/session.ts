@@ -1,9 +1,4 @@
-/**
- * Login sessions. NextAuth normally encrypts its cookie with AES, which is symmetric. Ours is
- * not encrypted at all: it holds two ids, signed with HMAC. Everything else is loaded from the
- * database on each request, so a logout, a ban or a new role works immediately.
- * Do not import this module from Client Components.
- */
+/** Login sessions with an HMAC-signed cookie. Server-only. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { liftExpiredRestriction } from "@/lib/account-restrictions";
@@ -14,7 +9,7 @@ import { sessions, users } from "@/src/schema";
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-/** A session ends after 7 days, or after 1 day without use. */
+/** Maximum age and idle time of a session. */
 export const SESSION_MAX_AGE = 7 * DAY;
 const IDLE_LIMIT = DAY;
 
@@ -23,13 +18,13 @@ type SessionIds = { sessionId: string; userId: string };
 const sign = (ids: string, secret: string | Buffer) =>
   createHmac("sha256", secret).update(`session:${ids}`).digest();
 
-/** The cookie: sessionId.userId.signature */
+/** Cookie format: sessionId.userId.signature */
 export function signCookie({ sessionId, userId }: SessionIds, secret: string | Buffer): string {
   const ids = `${sessionId}.${userId}`;
   return `${ids}.${sign(ids, secret).toString("hex")}`;
 }
 
-/** The ids in the cookie, or null if the signature is wrong. */
+/** The ids in the cookie, or null if the signature is invalid. */
 export function readCookie(cookie: string, secret: string | Buffer): SessionIds | null {
   const [sessionId, userId, signature = ""] = cookie.split(".");
   const expected = sign(`${sessionId}.${userId}`, secret);
@@ -50,7 +45,7 @@ export async function endSession(sessionId: string): Promise<void> {
   await db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.id, sessionId));
 }
 
-/** The logged-in user, or null if the session has ended or the user may not use Maaya. */
+/** The logged-in user, or null if the session is no longer valid. */
 export async function loadSessionUser({ sessionId, userId }: SessionIds) {
   const now = Date.now();
   const [row] = await db
@@ -78,7 +73,7 @@ export async function loadSessionUser({ sessionId, userId }: SessionIds) {
     return null;
   }
 
-  // Not on every request, to save writes.
+  // Limits how often the session is updated.
   if (now - row.lastUsedAt.getTime() > 5 * MINUTE) {
     await db.update(sessions).set({ lastUsedAt: new Date(now) }).where(eq(sessions.id, sessionId));
   }

@@ -10,7 +10,7 @@ const sql = neon(process.env.DATABASE_URL!);
 const db = drizzle({ client: sql });
 
 async function main() {
-  const userId = "c694505d-1397-4042-986a-ea5e86dbf84e"; // ID for meru@gmail.com
+  const userId = "c694505d-1397-4042-986a-ea5e86dbf84e";
 
   console.log(`Deleting all cycle logs for User ID: ${userId}`);
   const result = await db.delete(cycleLogs).where(eq(cycleLogs.userId, userId));

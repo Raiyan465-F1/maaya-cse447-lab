@@ -1,18 +1,4 @@
-/**
- * Encrypts private fields before a row is saved, and opens them after it is loaded.
- * Do not import this module from Client Components.
- *
- *   Create:  await db.insert(comments).values(await sealRow("comments", { postId, authorId, content }));
- *
- *   View:    const rows = await openAll("comments", await db.select().from(comments));
- *            // Rows that were changed in the database are left out. openRows gives null for them.
- *
- *   Edit:    const comment = await openRow("comments", row);
- *            await db.update(comments).set(await sealEdit("comments", comment, { content }))
- *              .where(eq(comments.id, comment.id));
- *
- * Save everything these return. The plaintext fields in it are null.
- */
+/** Encrypts private fields before saving and decrypts them after loading. Server-only. */
 import { randomUUID } from "node:crypto";
 import { type SQL, and, asc, eq, getTableColumns, gt, inArray, isNotNull, ne } from "drizzle-orm";
 import type { PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
@@ -27,10 +13,9 @@ import { db } from "@/src/db";
 import * as schema from "@/src/schema";
 
 /**
- * fields: the private columns, which get encrypted.
- * bound:  plain columns covered by the MAC, so changing them in the database is detected.
- * owner:  the column with the user whose ECC key is used. Without it, the row is shared
- *         content and uses the RSA content key.
+ * fields: encrypted columns
+ * bound:  plain columns covered by the MAC
+ * owner:  column of the user whose ECC key is used (default: shared RSA key)
  */
 export const TABLES = {
   users: {
@@ -134,14 +119,14 @@ function ownerOf(name: PrivateTable, row: AnyRow): string {
   return "owner" in config ? userOwner(row[config.owner] as string) : CONTENT_OWNER;
 }
 
-/** The value that will be in the database: a column left out gets its default. */
+/** The value as stored, with column defaults applied. */
 function valueOf(name: PrivateTable, row: AnyRow, column: string): unknown {
   if (row[column] !== undefined) return row[column];
   const columns = getTableColumns(TABLES[name].table) as Record<string, { default?: unknown }>;
   return columns[column].default ?? null;
 }
 
-/** What the MAC covers besides the encrypted data. */
+/** Values covered by the MAC besides the ciphertext. */
 function contextOf(name: PrivateTable, row: AnyRow): string[] {
   const bound = TABLES[name].bound.map((column) => {
     const value = valueOf(name, row, column);
@@ -150,7 +135,7 @@ function contextOf(name: PrivateTable, row: AnyRow): string[] {
   return [name, row.recordUid as string, ...bound];
 }
 
-/** Encrypts new rows before saving. */
+/** Encrypts new rows. */
 export async function sealRows<T extends PrivateTable, R extends ToSeal<T>>(
   name: T,
   rows: readonly R[],
@@ -183,10 +168,7 @@ export async function sealRow<T extends PrivateTable, R extends ToSeal<T>>(name:
   return sealed;
 }
 
-/**
- * Encrypts an opened row again with some changes. Returns only the columns to save, so votes
- * and other plain columns that changed in the meantime are not overwritten.
- */
+/** Re-encrypts an opened row with changes. Returns only the columns to save. */
 export async function sealEdit<
   T extends PrivateTable,
   C extends Partial<Pick<Insert<T>, (Field<T> | Bound<T>) & keyof Insert<T>>>,
@@ -203,10 +185,7 @@ export async function sealEdit<
   } as Omit<C, Field<T>> & Record<Field<T>, null> & SealedColumns;
 }
 
-/**
- * Checks and decrypts loaded rows, in the same order. A row that was changed in the
- * database comes back as null, and must not be shown.
- */
+/** Verifies and decrypts rows in order. A modified row returns null. */
 export async function openRows<T extends PrivateTable, R extends ToOpen<T>>(
   name: T,
   rows: readonly R[],
@@ -219,7 +198,7 @@ export async function openRows<T extends PrivateTable, R extends ToOpen<T>>(
   );
   const keyOf = (row: AnyRow) => keys.get(`${ownerOf(name, row)} ${row.keyVersion}`);
 
-  // A row that is not encrypted has no MAC, so it is refused like a tampered one.
+  // Unencrypted rows are refused.
   const complete = all.filter((row) => row.recordUid && row.encryptedData && row.mac && keyOf(row));
   const data = await openWithService<AnyRow>(
     complete.map((row) => ({
@@ -242,21 +221,18 @@ export async function openRow<T extends PrivateTable, R extends ToOpen<T>>(name:
   return opened;
 }
 
-/** Decrypted rows, without the ones that were changed in the database. */
+/** Decrypted rows, without modified ones. */
 export async function openAll<T extends PrivateTable, R extends ToOpen<T>>(name: T, rows: readonly R[]) {
   return (await openRows(name, rows)).filter((row) => row !== null);
 }
 
-/** A row without its encrypted columns, for an API response. */
+/** Removes the encryption columns from a row. */
 export function withoutSeal<R extends { [K in keyof SealedColumns]: unknown }>(row: R) {
   const { recordUid: _uid, encryptedData: _data, mac: _mac, keyVersion: _version, ...rest } = row;
   return rest;
 }
 
-/**
- * Decrypted users by id, without password hashes or other columns pages do not need.
- * A user whose row was tampered with is left out.
- */
+/** Decrypted users by id, without password hashes. Modified users are left out. */
 export async function getUsers(userIds: readonly (string | null | undefined)[]) {
   const ids = [...new Set(userIds.filter((id): id is string => Boolean(id)))];
   const rows = ids.length
@@ -274,7 +250,7 @@ export async function getUsers(userIds: readonly (string | null | undefined)[]) 
   );
 }
 
-/** The row was changed by another request between loading and saving it. */
+/** Thrown when another request changed the row first. */
 export class EditConflictError extends Error {
   constructor() {
     super("This was just changed somewhere else. Try again");
@@ -282,10 +258,7 @@ export class EditConflictError extends Error {
   }
 }
 
-/**
- * Changes a user and their MAC, which covers most of the row. Never update a user without this
- * or saveUser. Returns false if there is no such user.
- */
+/** Updates a user and its MAC. Returns false if the user does not exist. */
 export async function updateUser(
   userId: string,
   changes: Partial<Insert<"users">>,
@@ -300,7 +273,7 @@ export async function updateUser(
   return true;
 }
 
-/** Changes a user that was already opened. */
+/** Updates an opened user. */
 export async function saveUser(
   user: Select<"users">,
   changes: Partial<Insert<"users">>,
@@ -308,7 +281,7 @@ export async function saveUser(
   const { users } = schema;
   const values = { ...changes, updatedAt: new Date(), ...(await sealEdit("users", user, changes)) };
 
-  // Comparing the MAC stops this from overwriting an edit made since the user was loaded.
+  // Prevents overwriting a concurrent edit.
   const updated = await db
     .update(users)
     .set(values)
@@ -317,7 +290,7 @@ export async function saveUser(
   if (updated.length === 0) throw new EditConflictError();
 }
 
-/** Changes what a user is allowed to do. */
+/** Updates a user's role or status. */
 export function updateUserAccess(
   userId: string,
   changes: Partial<Pick<Select<"users">, "role" | "accountStatus" | "restrictionEndsAt">>,
@@ -327,10 +300,7 @@ export function updateUserAccess(
 
 const MOVE_BATCH = 25;
 
-/**
- * Key rotation: encrypts every row of the key's owner again with this new key. The plaintext
- * never leaves the crypto service. Rows that were tampered with stay as they are.
- */
+/** Re-encrypts all rows of a key's owner with the new key. Modified rows are skipped. */
 export async function moveRowsToKey(newKey: KeyRecord): Promise<{ moved: number; refused: number }> {
   let moved = 0;
   let refused = 0;
@@ -342,7 +312,6 @@ export async function moveRowsToKey(newKey: KeyRecord): Promise<{ moved: number;
     if (purposeOf(name) !== newKey.purpose) continue;
     const config = TABLES[name];
     const table = config.table as PgTable;
-    // Every table in the list has these columns, but TypeScript cannot follow that here.
     const columns = config.table as typeof schema.users;
     const ownRows: SQL[] = [isNotNull(columns.encryptedData), ne(columns.keyVersion, newKey.version)];
     if ("owner" in config) {
@@ -375,7 +344,7 @@ export async function moveRowsToKey(newKey: KeyRecord): Promise<{ moved: number;
         movable.map(async (row, i) => {
           const result = resealed[i];
           if (!result) return false;
-          // If someone edited the row meanwhile, the MAC is different and their edit is kept.
+          // Skips rows edited in the meantime.
           await db
             .update(table)
             .set({

@@ -1,10 +1,10 @@
 import secrets
 
-# Elliptic curve: y^2 = x^3 - 3x + b (mod p)
+# P-256: y^2 = x^3 - 3x + b (mod p)
 p = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
 a = -3
 b = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
-# starting point (P in the lab) and how many points it generates
+# Generator point and its order
 G = (
     0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
     0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5,
@@ -12,7 +12,7 @@ G = (
 n = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
 
 
-# ECC point addition (also handles doubling)
+# Point addition and doubling
 def point_add(P, Q, a, p):
     if P == None:
         return Q
@@ -36,7 +36,7 @@ def point_add(P, Q, a, p):
     return (x_r, y_r)
 
 
-# double-and-add scalar multiplication
+# Double-and-add scalar multiplication
 def scalar_mult(k, P, a, p):
     R = None
     X = P
@@ -59,13 +59,12 @@ def generate_key():
     return public_from(secret), secret  # public key, private key
 
 
-# The lab stops at the Diffie-Hellman shared point. To encrypt without a symmetric cipher,
-# the text is turned into a point M and the shared point is added to it (ElGamal).
-BLOCK = 30  # bytes of text in one point
+# ElGamal encryption: C = M + shared point
+BLOCK = 30  # bytes per block
 
 
 def text_to_point(data):
-    # Try x values until one is on the curve. The "1" in front protects leading zeros.
+    # Find an x on the curve; the leading 1 preserves leading zeros
     x = int("1" + data.hex(), 16) * 256
     while True:
         y_s = (x**3 + a * x + b) % p
@@ -84,7 +83,7 @@ def encrypt(text, public_key):
     numbers = []
     for i in range(0, len(data), BLOCK):
         M = text_to_point(data[i : i + BLOCK])
-        A_pub, a_secret = generate_key()  # new for every block
+        A_pub, a_secret = generate_key()  # new key for each block
         shared = scalar_mult(a_secret, public_key, a, p)
         C = point_add(M, shared, a, p)
         numbers += [*A_pub, *C]

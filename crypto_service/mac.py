@@ -1,4 +1,4 @@
-"""HMAC with SHA-256 from hashlib, as in Lab 5."""
+"""HMAC-SHA256."""
 
 import hashlib
 import hmac

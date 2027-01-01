@@ -1,4 +1,3 @@
-// Custom enum types for Maaya database schema
 
 export const userRole = ["user", "doctor", "admin"] as const;
 export type UserRole = (typeof userRole)[number];

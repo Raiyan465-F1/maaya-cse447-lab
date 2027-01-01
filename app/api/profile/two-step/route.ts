@@ -18,7 +18,6 @@ const codeError = (result: Exclude<CodeResult, "ok">) =>
     ? fail("Too many wrong codes. Try again in 15 minutes", 429)
     : fail("That code is wrong or already used. Wait for the next one", 400);
 
-/** Loads the logged-in user and the value sent, then runs the step. */
 async function handle(
   request: NextRequest,
   field: "password" | "code",
@@ -43,10 +42,7 @@ async function handle(
   }
 }
 
-/**
- * POST /api/profile/two-step { password }: makes a new secret and returns it, only this once.
- * The password is needed so that someone with a stolen session cannot lock the owner out.
- */
+/** POST /api/profile/two-step { password }: creates a new secret */
 export async function POST(request: NextRequest) {
   return handle(request, "password", async (user, password) => {
     if (user.totpEnabled) return fail("Two-step login is already on", 409);
@@ -55,7 +51,7 @@ export async function POST(request: NextRequest) {
   });
 }
 
-/** PUT /api/profile/two-step { code }: turns it on, and returns the backup codes. */
+/** PUT /api/profile/two-step { code }: turns it on and returns the backup codes */
 export async function PUT(request: NextRequest) {
   return handle(request, "code", async (user, code) => {
     if (user.totpEnabled) return fail("Two-step login is already on", 409);
@@ -65,7 +61,7 @@ export async function PUT(request: NextRequest) {
   });
 }
 
-/** DELETE /api/profile/two-step { code }: turns it off. */
+/** DELETE /api/profile/two-step { code }: turns it off */
 export async function DELETE(request: NextRequest) {
   return handle(request, "code", async (user, code) => {
     if (!user.totpEnabled) return fail("Two-step login is already off", 409);

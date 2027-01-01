@@ -1,10 +1,5 @@
 /**
- * Applies migrations/0007_encryption.sql to a database that already has Maaya's tables,
- * without drizzle-kit push (push can suggest unrelated destructive changes).
- * Everything is applied together, or nothing is.
- *
- * On an empty database use `npm run db:push` instead.
- *
+ * Applies migrations/0007_encryption.sql to an existing database in one transaction.
  * Usage: npm run db:apply-encryption
  */
 

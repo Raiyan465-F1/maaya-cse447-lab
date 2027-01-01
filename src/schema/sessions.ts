@@ -1,7 +1,7 @@
 import { index, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./users";
 
-/** Login sessions. The cookie holds only the ids, signed with HMAC. */
+/** Login sessions. */
 export const sessions = pgTable("sessions", {
   id: uuid("session_id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

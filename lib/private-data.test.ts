@@ -1,7 +1,4 @@
-/**
- * Saves, opens and tampers with real rows in the database from .env, then deletes them.
- * Run with: npm run test:private-data
- */
+/** Encrypting, opening and tampering with rows. Run with: npm run test:private-data */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -23,7 +20,7 @@ const loadUser = async (id = userId) => (await db.select().from(users).where(eq(
 const loadPost = async () => (await db.select().from(forumPosts).where(eq(forumPosts.id, postId)))[0];
 
 before(async () => {
-  // The real master keys, because the content key made here stays in the database.
+  // Uses the real master keys, because the content key is kept.
   service = await startService(parseEnv(readFileSync(".env.crypto.local", "utf8")));
   await db.insert(users).values([
     await sealRow("users", {
@@ -110,7 +107,7 @@ test("one tampered row is null and the others still open", async () => {
     .insert(comments)
     .values(await sealRows("comments", ["first", "second", "third"].map((content) => ({ postId, authorId: userId, content }))))
     .returning();
-  // Copying a whole encrypted comment over another one, except the unique record id
+  // Ciphertext copied from another comment
   const { encryptedData, mac } = saved[0];
   await db.update(comments).set({ encryptedData, mac }).where(eq(comments.id, saved[1].id));
 

@@ -7,7 +7,7 @@ import Link from "next/link";
 
 import { verifiedDoctors } from "@/lib/verified-doctors";
 
-/* ─── Navbar ─────────────────────────────────────────────── */
+/* Navbar */
 function LandingNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -84,7 +84,7 @@ function LandingNavbar() {
   );
 }
 
-/* ─── Hero preview cards ──────────────────────────────────── */
+/* Hero preview cards */
 const calDots = [
   "bg-muted/70", "bg-muted/70", "bg-secondary/60", "bg-secondary/70", "bg-secondary/70", "bg-muted/70", "bg-muted/70",
   "bg-muted/70", "bg-muted/70", "bg-muted/70", "bg-muted/70", "bg-primary ring-2 ring-primary/30", "bg-primary/25", "bg-primary/15",
@@ -158,16 +158,15 @@ function HeroPreviewCards() {
   );
 }
 
-/* ─── Hero ────────────────────────────────────────────────── */
+/* Hero */
 function LandingHero() {
   return (
     <section className="relative min-h-screen overflow-hidden bg-background pt-16">
-      {/* Repositioned blobs — less symmetrical */}
       <div aria-hidden className="pointer-events-none absolute top-0 right-0 w-[550px] h-[550px] rounded-full bg-primary/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute bottom-0 left-0 w-[380px] h-[380px] rounded-full bg-secondary/15 blur-3xl" />
 
       <div className="max-w-6xl mx-auto px-6 min-h-[calc(100vh-4rem)] flex flex-col justify-center lg:flex-row lg:items-center lg:gap-16 py-20">
-        {/* Left / main content — left-aligned */}
+        {/* Main content */}
         <div className="flex-1 max-w-2xl">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wide bg-primary/10 text-primary border border-primary/20 mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -203,7 +202,7 @@ function LandingHero() {
             </a>
           </div>
 
-          {/* Stats row — DM Mono numbers */}
+          {/* Stats */}
           <div className="mt-12 flex items-center gap-10 pt-8 border-t border-border/50">
             {[
               { value: "100%", label: "Anonymous friendly" },
@@ -218,14 +217,14 @@ function LandingHero() {
           </div>
         </div>
 
-        {/* Right — feature preview cards */}
+        {/* Preview cards */}
         <HeroPreviewCards />
       </div>
     </section>
   );
 }
 
-/* ─── About ───────────────────────────────────────────────── */
+/* About */
 function AboutSection() {
   return (
     <section id="about" className="py-24 bg-card">
@@ -272,7 +271,7 @@ function AboutSection() {
             </div>
           </div>
 
-          {/* Pull quote card */}
+          {/* Quote card */}
           <div className="relative">
             <div className="bg-gradient-to-br from-primary/8 to-secondary/8 rounded-3xl p-8 border border-primary/10">
               <span className="font-heading text-7xl text-primary/20 leading-none select-none">&ldquo;</span>
@@ -291,7 +290,7 @@ function AboutSection() {
               </div>
             </div>
 
-            {/* Floating stat cards — DM Mono numbers */}
+            {/* Stat cards */}
             <div className="absolute -bottom-6 -left-6 bg-card rounded-2xl shadow-lg border border-primary/10 px-5 py-3">
               <p className="font-mono text-xl font-medium text-primary">22+</p>
               <p className="text-xs text-muted-foreground">Core features</p>
@@ -307,7 +306,7 @@ function AboutSection() {
   );
 }
 
-/* ─── Features ────────────────────────────────────────────── */
+/* Features */
 const features = [
   {
     icon: (
@@ -377,19 +376,16 @@ function FeaturesSection() {
           </h2>
         </div>
 
-        {/* Editorial list layout */}
         <div className="divide-y divide-border/50">
           {features.map((f, i) => (
             <div
               key={f.title}
               className="py-10 flex gap-6 md:gap-10 items-start group"
             >
-              {/* Number */}
               <span className="font-mono text-lg tabular-nums text-muted-foreground/40 pt-1.5 w-8 flex-shrink-0 group-hover:text-primary/50 transition-colors">
                 {String(i + 1).padStart(2, "0")}
               </span>
 
-              {/* Content: title+icon on left, description on right at md+ */}
               <div className="flex-1 grid grid-cols-1 md:grid-cols-[14rem_1fr] gap-4 md:gap-12 items-start">
                 <div>
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${f.iconClass}`}>
@@ -424,7 +420,7 @@ function FeaturesSection() {
   );
 }
 
-/* ─── How It Works ────────────────────────────────────────── */
+/* How it works */
 const steps = [
   { step: "01", title: "Create your account", description: "Sign up in minutes — optionally anonymously. Your data stays private and you're always in control of what you share." },
   { step: "02", title: "Set up your profile", description: "Tell MAAYA a little about yourself. The more context you provide, the more personalized your dashboard and cycle insights will be." },
@@ -454,7 +450,6 @@ function HowItHelpsSection() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {steps.map((s) => (
             <div key={s.step} className="flex flex-col">
-              {/* DM Mono step number — large, light, distinctive */}
               <span className="font-mono text-5xl font-light text-primary/20 leading-none mb-5 tabular-nums">
                 {s.step}
               </span>
@@ -480,7 +475,7 @@ function HowItHelpsSection() {
   );
 }
 
-/* ─── For Professionals ───────────────────────────────────── */
+/* For professionals */
 function VerifiedDoctorsSection() {
   const featuredDoctors = verifiedDoctors.slice(0, 3);
 
@@ -547,7 +542,6 @@ function ForProfessionals() {
     <section id="for-professionals" className="py-24 bg-background">
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* Visual card */}
           <div className="order-2 lg:order-1">
             <div className="relative bg-card rounded-3xl p-8 border border-border shadow-sm">
               <div className="flex items-center gap-4 mb-6">
@@ -583,7 +577,6 @@ function ForProfessionals() {
             </div>
           </div>
 
-          {/* Text */}
           <div className="order-1 lg:order-2">
             <p className="font-mono text-xs tracking-widest text-secondary uppercase mb-4">
               For Healthcare Professionals
@@ -629,7 +622,7 @@ function ForProfessionals() {
   );
 }
 
-/* ─── Footer ──────────────────────────────────────────────── */
+/* Footer */
 function LandingFooter() {
   const currentYear = new Date().getFullYear();
 
@@ -704,7 +697,7 @@ function LandingFooter() {
   );
 }
 
-/* ─── Page ────────────────────────────────────────────────── */
+/* Page */
 export default function LandingPage() {
   return (
     <div className="min-h-screen">

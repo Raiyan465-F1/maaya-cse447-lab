@@ -31,7 +31,7 @@ async function loadDoctorProfile(userId: string) {
   return profile;
 }
 
-/** The decrypted profile fields exposed to the client (no passwordHash) */
+/** Profile fields sent to the client. */
 async function loadProfile(userId: string) {
   const [row] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   if (!row) return null;
@@ -81,10 +81,7 @@ export async function OPTIONS(_request: NextRequest) {
   });
 }
 
-/**
- * GET /api/profile
- * Returns the current authenticated user's profile (safe fields only).
- */
+/** GET /api/profile: the current user's profile */
 export async function GET(request: NextRequest) {
   const origin = request.headers.get("origin");
   const session = await getServerSession(authOptions);
@@ -109,12 +106,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * PATCH /api/profile
- * Updates the current user's profile.
- * Body: { isAnonymous?: boolean, likedTags?: string[], ageGroup?: string, gender?: string, location?: string, specialty?: string, availabilityInfo?: string }
- * specialty and availabilityInfo only apply when role is doctor.
- */
+/** PATCH /api/profile: updates the current user's profile */
 export async function PATCH(request: NextRequest) {
   const origin = request.headers.get("origin");
   const session = await getServerSession(authOptions);

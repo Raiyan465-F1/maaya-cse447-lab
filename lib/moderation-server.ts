@@ -48,7 +48,6 @@ export async function getModerationSnapshot(): Promise<ModerationSnapshot> {
     db.select().from(reports).orderBy(desc(reports.createdAt)),
   ]);
 
-  // Only what was reported is shown, so nothing else is decrypted.
   const reportedCommentIds = new Set(reportRows.map((report) => report.commentId));
   const reportedComments = commentRows.filter((comment) => reportedCommentIds.has(comment.id));
   const reportedPostIds = new Set([
@@ -64,7 +63,7 @@ export async function getModerationSnapshot(): Promise<ModerationSnapshot> {
     openRows("reports", reportRows),
   ]);
 
-  // Tampered rows stay in the list, so an admin can see that something is wrong.
+  // Modified rows stay in the list so admins can see them.
   const userRows = storedUsers.map((row, i) => openedUsers[i] ?? { ...row, name: CHANGED, email: null });
 
   const usersById = new Map(userRows.map((user) => [user.id, user] as const));
@@ -260,7 +259,7 @@ export async function updatePostModerationStatus(
 
   await db.update(reports).set({ status: "reviewed" }).where(eq(reports.postId, postId));
 
-  // A tampered post can still be hidden, but its title is not repeated.
+  // The title of a modified post is not shown.
   const opened = await openRow("forumPosts", existing);
   const ownerUserId = await resolveUserIdFromAuthorOrAnonymous(
     existing.authorId,
@@ -338,7 +337,7 @@ export async function updateUserModerationStatus(
   const ends =
     status === "banned" || status === "suspended" ? restrictionEndsAt : null;
 
-  // The MAC covers the status, so it has to be made again.
+  // The MAC covers the status.
   const updated = await updateUserAccess(userId, {
     accountStatus: status,
     restrictionEndsAt: ends,

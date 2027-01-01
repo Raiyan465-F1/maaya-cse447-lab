@@ -41,14 +41,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // 1. Fetch latest cycle log
     const [latestLog] = await getCycleLogs(session.user.id);
 
     if (!latestLog || !latestLog.startDate) {
       return NextResponse.json({ status: "NO_DATA", message: "Please log your cycle dates first." }, { status: 200 });
     }
 
-    // 2. Mathematically deduce phase
     const start = new Date(latestLog.startDate);
     const now = new Date();
     const diffTime = now.getTime() - start.getTime();
@@ -59,7 +57,7 @@ export async function GET(request: NextRequest) {
     let targetPhase = "Menstrual";
     let predictedMood = "Tired / Relieved";
 
-    const ovulationDay = Math.max(1, cycleLength - 14); // Luteal phase is ~14 days
+    const ovulationDay = Math.max(1, cycleLength - 14); // luteal phase: about 14 days
 
     if (dayOfCycle > cycleLength) {
       targetPhase = "Late / Expecting";
@@ -80,25 +78,22 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 3. Fetch tips from database
     let tips = await db
       .select()
       .from(cycleStageTips)
       .where(eq(cycleStageTips.phase, targetPhase));
 
-    // 4. Seed database if absolutely empty
+    // Seed the tips on first use.
     if (tips.length === 0) {
       const allTips = await db.select().from(cycleStageTips).limit(1);
       if (allTips.length === 0) {
         await db.insert(cycleStageTips).values(SEED_TIPS);
         tips = await db.select().from(cycleStageTips).where(eq(cycleStageTips.phase, targetPhase));
       } else {
-        // Just return a generic fallback if another phase is missing
         tips = [{ id: 0, phase: targetPhase, tipTitle: "Stay Healthy", tipDescription: `Drink water and rest well during your ${targetPhase} phase.`, createdAt: new Date() }];
       }
     }
 
-    // Pick a random tip if there are multiple for the phase
     const advice = tips[Math.floor(Math.random() * tips.length)];
 
     const ovulationDate = new Date(start);

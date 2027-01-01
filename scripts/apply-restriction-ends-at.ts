@@ -1,7 +1,5 @@
 /**
- * Applies migrations/0004_account_restriction_ends_at.sql without drizzle-kit push
- * (push can suggest unrelated destructive changes).
- *
+ * Applies migrations/0004_account_restriction_ends_at.sql.
  * Usage: pnpm db:apply-restriction-column
  */
 

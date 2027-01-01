@@ -1,7 +1,5 @@
 /**
- * Encrypts rows that were saved before the encryption was added. Safe to run again: rows that
- * are already encrypted are skipped.
- *
+ * Encrypts existing plain rows. Encrypted rows are skipped.
  * Usage: npm run db:encrypt-old-rows
  */
 import { readFileSync } from "node:fs";
