@@ -11,9 +11,8 @@
 | Group no. | 2 |
 | Section | 3 |
 
-
-| Member | Student ID | 
-|---|---|---|
+| Member | Student ID |
+|---|---|
 | Zamiul Rashid | 23301465 |
 | Raiyan Rahman | 23301140 |
 | Mrinmoy Das Orgho | 23201426 |
