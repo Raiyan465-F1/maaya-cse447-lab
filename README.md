@@ -10,13 +10,13 @@
 | Submitted to | _[instructor name]_ |
 | Group no. | 2 |
 | Section | 3 |
-| Submission date | _[fill in]_ |
 
-| Member | Student ID | Contribution |
+
+| Member | Student ID | 
 |---|---|---|
-| Zamiul Rashid | 23301465 | _[fill in]_ |
-| Raiyan Rahman | 23301140 | _[fill in]_ |
-| Mrinmoy Das Orgho | 23201426 | _[fill in]_ |
+| Zamiul Rashid | 23301465 |
+| Raiyan Rahman | 23301140 |
+| Mrinmoy Das Orgho | 23201426 |
 
 > **Disclaimer:** AI tools helped in making this project.
 
