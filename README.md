@@ -5,17 +5,18 @@
 
 | | |
 |---|---|
-| Semester | _[fill in]_ |
+| Semester | Fall 2026 |
 | Project title | Maaya: a women's health platform with asymmetric encryption |
 | Submitted to | _[instructor name]_ |
-| Group no. | _[fill in]_ |
-| Section | _[fill in]_ |
+| Group no. | 2 |
+| Section | 3 |
 | Submission date | _[fill in]_ |
 
 | Member | Student ID | Contribution |
 |---|---|---|
-| _[name]_ | _[ID]_ | _[fill in]_ |
-| _[name]_ | _[ID]_ | _[fill in]_ |
+| Zamiul Rashid | 23301465 | _[fill in]_ |
+| Raiyan Rahman | 23301140 | _[fill in]_ |
+| Mrinmoy Das Orgho | 23201426 | _[fill in]_ |
 
 > **Disclaimer:** AI tools helped in making this project.
 
