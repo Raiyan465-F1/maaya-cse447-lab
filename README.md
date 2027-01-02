@@ -17,7 +17,6 @@
 | Raiyan Rahman | 23301140 |
 | Mrinmoy Das Orgho | 23201426 |
 
-> **Disclaimer:** AI tools helped in making this project.
 
 ## Table of contents
 
